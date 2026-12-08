@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "mkdir -p deploy-output",
+  "outputDirectory": "deploy-output",
+  "daemons": {
+    "music": {
+      "root": ".",
+      "entrypoint": "Dockerfile",
+      "instances": {
+        "sin1": 1
+      },
+      "resources": {
+        "requests": {
+          "memory": "1Gi"
+        }
+      }
+    }
+  }
+}
