@@ -119,6 +119,15 @@ client.on(Events.InteractionCreate,async i=>{
     }
     await i.deferReply({flags:MessageFlags.Ephemeral});
     const name=i.commandName;
+    if(name==='testvercel'){
+      if(!i.memberPermissions?.has(PermissionFlagsBits.Administrator))throw new Error('Tes ini hanya untuk admin server.');
+      await serial(i.guildId,async()=>{
+        if(sessions.has(i.guildId))throw new Error('Ada sesi musik aktif. Selesaikan sesi itu sebelum tes.');
+        await i.editReply('Tes sekali dimulai di 🥩 | Three Little Birds. Akunmu tidak dipindahkan; bot akan play, jeda, lanjut, lewati, lalu stop dan keluar.');
+        const url=await runIsolatedPlayerTest();
+        await i.editReply(`✅ Tes selesai: play → jeda → lanjut → lewati → stop. Antrean kosong dan bot keluar. ${url}`);
+      });return;
+    }
     if(name==='ping'){await i.editReply(`Pong! TRPD Music online · Gateway ${Math.round(client.ws.ping)} ms`);return;}
     if(name==='help'){await i.editReply(help);return;}
     if(['play','search','artist'].includes(name)){
@@ -179,5 +188,6 @@ export async function runIsolatedPlayerTest(){
     if(data.type!==17||data.components[1].components.length!==4||!data.components[1].components.every(b=>b.disabled)||s.queue.items.length)throw new Error('Final card/stop contract failed');
     log('SMOKE stop PASS; V2 container + 4 disabled controls; queue empty');
     log('SMOKE message '+message.url);
+    return message.url;
   }finally{destroy(s);await s.cardWork;}
 }
