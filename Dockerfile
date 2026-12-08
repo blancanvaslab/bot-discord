@@ -6,7 +6,7 @@ RUN npm ci --omit=dev
 COPY requirements.lock.txt ./
 RUN python3 -m venv /app/.venv && /app/.venv/bin/pip install --no-cache-dir -r requirements.lock.txt
 COPY src ./src
-COPY assets/test-tone.wav ./assets/test-tone.wav
+COPY assets/test-tone.wav assets/test-music.wav ./assets/
 ENV NODE_ENV=production FFMPEG_PATH=/usr/bin/ffmpeg YTDLP_PATH=/app/.venv/bin/yt-dlp
 USER node
 CMD ["node", "src/index.js"]

@@ -124,8 +124,9 @@ client.on(Events.InteractionCreate,async i=>{
       await serial(i.guildId,async()=>{
         if(sessions.has(i.guildId))throw new Error('Ada sesi musik aktif. Selesaikan sesi itu sebelum tes.');
         await i.editReply('Tes sekali dimulai di 🥩 | Three Little Birds. Akunmu tidak dipindahkan; bot akan play, jeda, lanjut, lewati, lalu stop dan keluar.');
-        const url=await runIsolatedPlayerTest();
-        await i.editReply(`✅ Tes selesai: play → jeda → lanjut → lewati → stop. Antrean kosong dan bot keluar. ${url}`);
+        const local=i.options.getString('source')==='local';
+        const url=await runIsolatedPlayerTest({local});
+        await i.editReply(`✅ Tes ${local?'musik uji lokal':'YouTube'} selesai: play → jeda → lanjut → lewati → stop. Antrean kosong dan bot keluar. ${url}`);
       });return;
     }
     if(name==='ping'){await i.editReply(`Pong! TRPD Music online · Gateway ${Math.round(client.ws.ping)} ms`);return;}
@@ -164,7 +165,7 @@ client.on(Events.Error,()=>log('Discord client error; lihat koneksi jaringan.'))
 for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>{for(const s of sessions.values())destroy(s);client.destroy();process.exit(0);});
 await client.login(process.env.DISCORD_TOKEN);
 
-export async function runIsolatedPlayerTest(){
+export async function runIsolatedPlayerTest({local=false}={}){
   if(!client.isReady())await new Promise(resolve=>client.once(Events.ClientReady,resolve));
   const guild=await client.guilds.fetch(guildId);const channels=await guild.channels.fetch();
   const channel=channels.find(c=>c?.name==='🥩 | Three Little Birds'&&c.type===ChannelType.GuildVoice);
@@ -173,7 +174,13 @@ export async function runIsolatedPlayerTest(){
   const s=await openSession(guild,channel,textChannel,true);
   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   try{
-    const {tracks}=await resolveTracks('https://www.youtube.com/watch?v=cIcgpKvh-r4');
+    let tracks;
+    if(local)tracks=[{title:'TRPD Original · Instrumental Sound Check',artist:'TRPD',local:resolve('assets/test-music.wav'),source:'Musik uji lokal',duration:24}];
+    else try{({tracks}=await resolveTracks('https://www.youtube.com/watch?v=cIcgpKvh-r4'));}catch(e){
+      const detail=String(e.stderr||e.message||'').split('\n').filter(l=>/ERROR:|WARNING:/.test(l)).join(' ').slice(0,1500);
+      log('SMOKE provider failure: '+detail);throw e;
+    }
+    log('SMOKE source: '+(local?'original local test music':'YouTube'));
     s.queue.add({...tracks[0],requestedBy:'TRPD · tes mandiri'});advance(s);
     await entersState(s.player,AudioPlayerStatus.Playing,45000);await refreshCard(s);
     if(!s.cardMessage)throw new Error('Kartu gagal dikirim ke Discord.');

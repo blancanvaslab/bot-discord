@@ -3,4 +3,4 @@ const simple={ping:'Periksa koneksi bot',help:'Panduan TRPD Music',queue:'Lihat 
 export const commands=Object.entries(simple).map(([name,description])=>new SlashCommandBuilder().setName(name).setDescription(description));
 for(const [name,description] of Object.entries({play:'Putar judul atau link lagu',search:'Cari judul lagu',artist:'Cari lagu dari musisi'})) commands.push(new SlashCommandBuilder().setName(name).setDescription(description).addStringOption(o=>o.setName('query').setDescription('Judul, artis, atau link lagu').setRequired(true).setMaxLength(500)));
 
-commands.push(new SlashCommandBuilder().setName('testvercel').setDescription('Admin: tes sekali play dan stop di Three Little Birds').setDefaultMemberPermissions(PermissionFlagsBits.Administrator));
+commands.push(new SlashCommandBuilder().setName('testvercel').setDescription('Admin: tes sekali play dan stop di Three Little Birds').setDefaultMemberPermissions(PermissionFlagsBits.Administrator).addStringOption(o=>o.setName('source').setDescription('Sumber pengujian').addChoices({name:'YouTube',value:'youtube'},{name:'Musik uji lokal',value:'local'})));
